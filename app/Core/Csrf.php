@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core;
+
+final class Csrf
+{
+    private const SESSION_KEY = '_csrf_token';
+
+    public static function token(): string
+    {
+        $existing = Session::get(self::SESSION_KEY);
+        if (is_string($existing) && strlen($existing) === 64) {
+            return $existing;
+        }
+
+        $token = bin2hex(random_bytes(32));
+        Session::set(self::SESSION_KEY, $token);
+        return $token;
+    }
+
+    public static function validate(?string $token): bool
+    {
+        $expected = Session::get(self::SESSION_KEY);
+        if (!is_string($expected) || $expected === '' || !is_string($token) || $token === '') {
+            return false;
+        }
+
+        return hash_equals($expected, $token);
+    }
+
+    public static function rotate(): string
+    {
+        $token = bin2hex(random_bytes(32));
+        Session::set(self::SESSION_KEY, $token);
+        return $token;
+    }
+}

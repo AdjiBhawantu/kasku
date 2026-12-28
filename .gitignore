@@ -1,0 +1,6 @@
+.env
+/storage/logs/*.log
+/storage/exports/*.csv
+/vendor/
+.DS_Store
+Thumbs.db
